@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(to bottom, #ffd6e0, #ff9aa2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+/* Floating hearts */
+.heart {
+    position: fixed;
+    bottom: -20px;
+    font-size: 4vw; /* responsive size */
+    animation: floatUp 6s linear infinite;
+    opacity: 0.8;
+    pointer-events: none;
+}
+@keyframes floatUp {
+    0% { transform: translateY(0) scale(0.8); opacity:0.9; }
+    100% { transform: translateY(-110vh) scale(1.4); opacity:0; }
+}
+
+/* Card */
+.card {
+    background: #fff;
+    width: 90%;
+    max-width: 400px;
+    border-radius: 25px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    animation: pop 1s ease;
+    position: relative;
+    z-index: 2;
+}
+@keyframes pop { from { transform: scale(0.7); opacity:0; } to { transform: scale(1); opacity:1; } }
+
+h1 { color: #ff4d6d; margin-bottom: 15px; font-size: 5vw; }
+
+.scene { position: relative; height: 30vw; margin: 15px 0; }
+.bridge-line { height: 4px; width: 100%; background: #ccc; border-radius: 20px; position: absolute; top: 60%; }
+
+.characters {
+    position: absolute;
+    bottom: 10%;
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 10%;
+    animation: floatHands 3s ease-in-out infinite alternate;
+}
+@keyframes floatHands { 0% { transform: translateY(0); } 50% { transform: translateY(-3%); } 100% { transform: translateY(0); } }
+
+.boy, .girl { width: 12vw; height: 20vw; border-radius: 15px; position: relative; }
+.boy { background: #4d96ff; }
+.girl { background: #ff7aa2; }
+
+.head { width: 6vw; height: 6vw; background: #ffddb3; border-radius: 50%; position: absolute; top: -7vw; left: 3vw; }
+.hand { width: 2.5vw; height: 2.5vw; background: #ffddb3; border-radius: 50%; position: absolute; top: 25%; }
+.boy .hand { right: -3vw; } .girl .hand { left: -3vw; }
+
+.buttons { margin-top: 20px; position: relative; height: 80px; }
+button {
+    padding: 3vw 6vw;
+    font-size: 4vw;
+    border-radius: 8vw;
+    border: none;
+    cursor: pointer;
+    transition: 0.3s;
+}
+#yesBtn { background: #ff4d6d; color: white; }
+#yesBtn:hover { transform: scale(1.05); }
+#noBtn { background: #eee; position: absolute; }
+
+.popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: #ff4d6d;
+    color: white;
+    padding: 6vw 8vw;
+    border-radius: 10vw;
+    font-size: 5vw;
+    display: none;
+    z-index: 9999;
+    text-align: center;
+    animation: popupFade 0.5s ease;
+}
+@keyframes popupFade { from { transform: translate(-50%, -50%) scale(0.7); opacity:0; } to { transform: translate(-50%, -50%) scale(1); opacity:1; } }
+
+/* Hug animation inside popup */
+.hug-scene { display: flex; justify-content: center; align-items: flex-end; margin-top: 3vw; height: 30vw; }
+.popup .boy-popup, .popup .girl-popup {
+    width: 12vw; height: 20vw; border-radius: 15px; position: relative; top:0; transition: all 1s ease;
+}
+.popup .boy-popup { background: #4d96ff; margin-right: 3vw; }
+.popup .girl-popup { background: #ff7aa2; margin-left: 3vw; }
+.popup .head-popup { width: 6vw; height: 6vw; background: #ffddb3; border-radius: 50%; position: absolute; top: -7vw; left: 3vw; }
+.hug { transform: translateX(6vw); }
+
+/* Mobile tweaks */
+@media(max-width: 400px){
+    h1 { font-size: 6vw; }
+    button { font-size:5vw; padding:3vw 6vw; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>Will you be my Valentine? 💖</h1>
+
+    <div class="scene">
+        <div class="bridge-line"></div>
+        <div class="characters">
+            <div class="boy"><div class="head"></div><div class="hand"></div></div>
+            <div class="girl"><div class="head"></div><div class="hand"></div></div>
+        </div>
+    </div>
+
+    <div class="buttons">
+        <button id="yesBtn" onclick="yesClicked()">Yes 💞</button>
+        <button id="noBtn" onmouseover="moveNo()">No 🙈</button>
+    </div>
+</div>
+
+<div class="popup" id="popup">
+    <div>Yaaa! Happy Valentine, baby 💖</div>
+    <div class="hug-scene">
+        <div class="boy-popup"><div class="head-popup"></div></div>
+        <div class="girl-popup"><div class="head-popup"></div></div>
+    </div>
+</div>
+
+<audio id="bgm" loop>
+    <source src="love.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// Floating hearts
+setInterval(()=>{
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML="❤️";
+    heart.style.left=Math.random()*100+"vw";
+    heart.style.fontSize=Math.random()*4+3+"vw";
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),6000);
+},400);
+
+// NO button logic
+let noCounter=0;
+function moveNo(){
+    const noBtn=document.getElementById("noBtn");
+    noBtn.style.left=Math.random()*60+"%";
+    noBtn.style.top=Math.random()*10+"%";
+    noCounter++;
+    if(noCounter>=3){ showPopup("Not possible 😏", false); noCounter=0; }
+}
+
+// YES button logic
+function yesClicked(){
+    document.getElementById("bgm").play();
+    showPopup("Yaaa! Happy Valentine, baby 💖", true);
+
+    for(let i=0;i<20;i++){
+        const heart=document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerHTML="💖";
+        heart.style.left="50vw";
+        heart.style.fontSize=Math.random()*5+3+"vw";
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),6000);
+    }
+}
+
+// POPUP function
+function showPopup(text, hug=false){
+    const popup=document.getElementById("popup");
+    popup.style.display="block";
+    popup.querySelector('div').innerText=text;
+
+    if(hug){
+        const boy=popup.querySelector('.boy-popup');
+        const girl=popup.querySelector('.girl-popup');
+        boy.classList.add('hug');
+        girl.classList.add('hug');
+    }
+
+    setTimeout(()=>{
+        popup.style.display="none";
+        const boy=popup.querySelector('.boy-popup');
+        const girl=popup.querySelector('.girl-popup');
+        boy.classList.remove('hug');
+        girl.classList.remove('hug');
+    },3000);
+}
+</script>
+
+</body>
+</html>
